@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from pyspark.sql import SparkSession
 
-SDKMANRC = Path(__file__).parents[2] / ".sdkmanrc"
+SDKMANRC = Path(__file__).parents[1] / ".sdkmanrc"
 SDKMAN_JAVA = Path(os.environ.get("SDKMAN_DIR", Path.home() / ".sdkman")) / "candidates/java"
 
 

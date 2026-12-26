@@ -1,7 +1,5 @@
-from functools import lru_cache
-
 import pandas as pd
-from pyspark.sql import DataFrame
+from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.pandas.functions import pandas_udf
 from pyspark.sql.types import DoubleType
@@ -9,20 +7,19 @@ from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
 from common.normalize import normalize
 
-@lru_cache(maxsize=1)
-def _analyzer() -> SentimentIntensityAnalyzer:
-    return SentimentIntensityAnalyzer()
+
+def build_transform_udf(spark: SparkSession):
+    analyzer_bc = spark.sparkContext.broadcast(SentimentIntensityAnalyzer())
+
+    def compound_batch(texts: pd.Series) -> pd.Series:
+        analyzer = analyzer_bc.value
+        return texts.fillna("").map(lambda t: analyzer.polarity_scores(t)["compound"])
+
+    return pandas_udf(compound_batch, DoubleType())  # type: ignore
 
 
-def _compound_batch(texts: pd.Series) -> pd.Series:
-    analyzer = _analyzer()
-    return texts.fillna("").map(lambda t: analyzer.polarity_scores(t)["compound"])
-
-
-vader_compound = pandas_udf(_compound_batch, DoubleType()) # type: ignore
-
-def build_transform_udf(df: DataFrame) -> DataFrame:
-    scored = normalize(df).withColumn("sentiment", vader_compound(F.col("cleanText")))
+def transform(df: DataFrame, sentiment_udf) -> DataFrame:
+    scored = normalize(df).withColumn("sentiment", sentiment_udf(F.col("cleanText")))
     return scored.withColumn(
         "label",
         F.when(F.col("sentiment") >= 0.05, "positive")
