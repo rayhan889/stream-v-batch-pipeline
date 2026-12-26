@@ -10,6 +10,8 @@ const {
   XSTREAM_INTERVAL = "15",
   XSTREAM_LANG = "",
   RECORD_PATH = "",
+  DATE_START,
+  DATE_END,
 } = process.env;
 
 if (!QUERY) throw new Error("query is required");
@@ -30,10 +32,20 @@ if (RECORD_PATH) {
 
 await producer.connect();
 
-const args = ["search", "-k", QUERY, "--interval", XSTREAM_INTERVAL];
-if (XSTREAM_LANG) args.push("-l", XSTREAM_LANG);
+function buildArgs(baseQuery) {
+  if (!baseQuery) throw new Error("query is required");
 
-const child = spawn("xstream", args, {
+  const args = ["search", "-k", baseQuery, "--interval", XSTREAM_INTERVAL];
+  if (XSTREAM_LANG) args.push("-l", XSTREAM_LANG);
+  if (DATE_START !== undefined) args.push("--since", DATE_START);
+  if (DATE_END !== undefined) args.push("--until", DATE_END);
+
+  console.info(`[bridge] xstream args: ${args.join(" ")}`);
+
+  return args;
+}
+
+const child = spawn("xstream", buildArgs(QUERY), {
   stdio: ["ignore", "pipe", "pipe"],
   env: process.env,
 });

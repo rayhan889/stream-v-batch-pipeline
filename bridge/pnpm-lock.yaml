@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@rayhan889/xstream':
-        specifier: 0.1.3
-        version: 0.1.3(playwright-core@1.65.1)
+        specifier: 0.2.0
+        version: 0.2.0(playwright-core@1.65.1)
       ip:
         specifier: ^2.0.1
         version: 2.0.1
@@ -20,8 +20,8 @@ importers:
 
 packages:
 
-  '@rayhan889/xstream@0.1.3':
-    resolution: {integrity: sha512-iZ46zpv0P5TgiIFbL8HU84ejAL4A64XEqeiI/4GzFa238NV7IuxDbN9KBkYyMNXU2x2msF3gVQNS5fg02Mo+rw==}
+  '@rayhan889/xstream@0.2.0':
+    resolution: {integrity: sha512-zekU2snkc5Yw4aGM6M24XDTMMg6WJPppLsROqNHZG44CTAxxdspOlepiBeT9G5z3tVsW8at8Mr0bZznuZ9lrwg==}
     engines: {node: '>=22.12.0'}
     hasBin: true
 
@@ -261,7 +261,7 @@ packages:
 
 snapshots:
 
-  '@rayhan889/xstream@0.1.3(playwright-core@1.65.1)':
+  '@rayhan889/xstream@0.2.0(playwright-core@1.65.1)':
     dependencies:
       commander: 15.1.0
       dotenv: 18.0.10
