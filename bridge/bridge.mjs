@@ -1,7 +1,6 @@
 import { Kafka, logLevel, CompressionTypes } from "kafkajs";
 import { createWriteStream, mkdirSync } from "node:fs";
 import { spawn } from "node:child_process";
-import readline from "node:readline";
 
 const {
   KAFKA_BROKER = "localhost:9094",
@@ -71,7 +70,21 @@ child.on("exit", (code) => {
   void shutdown(code === 0 ? 0 : 1);
 });
 
-for await (const line of readline.createInterface({ input: child.stdout })) {
+async function* splitLines(stream) {
+  stream.setEncoding("utf8");
+  let buffer = "";
+  for await (const chunk of stream) {
+    buffer += chunk;
+    let index;
+    while ((index = buffer.indexOf("\n")) !== -1) {
+      yield buffer.slice(0, index);
+      buffer = buffer.slice(index + 1);
+    }
+  }
+  if (buffer) yield buffer;
+}
+
+for await (const line of splitLines(child.stdout)) {
   if (!line.trim()) continue;
   stats.received++;
 
