@@ -4,6 +4,7 @@ import pandas as pd
 from pymongo import MongoClient
 
 TOPIC = os.getenv("TOPIC", "x-stream-nvda")
+WARMUP_S = float(os.getenv("WARMUP_S", "0"))
 db = MongoClient(os.getenv("MONGO_URI", "mongodb://localhost:27017")).thesis
 
 tweets = pd.DataFrame(db.tweets_stream.find(
@@ -14,6 +15,9 @@ batches = pd.DataFrame(db.batch_metrics.find({"topic": TOPIC}))
 df = tweets.merge(batches[["batchId", "batchStartedAt", "sinkCommittedAt"]], on="batchId")
 df = df[df.batchId > df.batchId.min()].copy()
 to_s = lambda s: pd.to_datetime(s, utc=True).astype("int64") / 1e9
+
+ingested_s = to_s(df.ingestedAt)
+df = df[ingested_s >= ingested_s.min() + WARMUP_S].copy()
 
 df["e2e_ms"] = (df.sinkCommittedAt - to_s(df.ingestedAt)) * 1000
 df["broker_ms"] = (to_s(df.kafkaTs) - to_s(df.ingestedAt)) * 1000
