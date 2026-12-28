@@ -28,10 +28,13 @@ PACKAGES = ",".join([
     "org.mongodb.spark:mongo-spark-connector_2.12:10.4.0",
 ])
 
+builder = SparkSession.builder  # type: ignore
+if os.getenv("SPARK_JARS_BAKED") != "1":
+    builder = builder.config("spark.jars.packages", PACKAGES)
+
 spark = (
-    SparkSession.builder.appName(f"stream-{TOPIC}") # type: ignore
+    builder.appName(f"stream-{TOPIC}")
         .master(os.getenv("SPARK_MASTER", "local[*]"))
-        .config("spark.jars.packages", PACKAGES)
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.shuffle.partitions", "3")
         .config("spark.mongodb.write.connection.uri", MONGO_URI)

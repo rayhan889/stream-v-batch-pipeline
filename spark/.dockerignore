@@ -1,0 +1,13 @@
+.venv/
+.env
+.env.*
+.envrc
+.sdkmanrc
+.python-version
+**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+logs/
+spark-warehouse/
+Dockerfile
+.dockerignore
